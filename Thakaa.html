@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة ذكاء | من التعلم للأثر</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0f172a; /* Dark Blue */
+            --secondary: #3b82f6; /* Bright Blue */
+            --accent: #fbbf24; /* Amber */
+            --text-light: #e2e8f0;
+            --text-dark: #1e293b;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --dark-overlay: rgba(2, 6, 23, 0.6); /* تعتيم خفيف للوضوح */
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #020617; 
+            color: var(--text-light);
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        .section-padding { padding: 100px 8%; position: relative; overflow: hidden; }
+        .section-title { text-align: center; margin-bottom: 60px; position: relative; z-index: 2; }
+        .section-title h2 { font-size: 3rem; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+        .section-title .tag { color: var(--accent); font-weight: 700; letter-spacing: 2px; display: block; margin-bottom: 10px; }
+
+        /* تعديل الخلفية لتكون واضحة وبدون Blur */
+        .blurred-bg {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-size: cover;
+            background-position: center;
+            filter: brightness(0.4); /* تم إزالة الـ Blur والحفاظ على التعتيم فقط لإبراز الخط */
+            z-index: 0;
+        }
+
+        header {
+            background: rgba(2, 6, 23, 0.9);
+            backdrop-filter: blur(15px);
+            padding: 10px 8%; /* تقليل الحشو الرأسي ليتناسب مع اللوجو الأكبر */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky; top: 0; z-index: 1000;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo-box {
+            display: flex; align-items: center; gap: 15px; text-decoration: none; color: #fff;
+        }
+
+        /* تكبير حجم اللوجو هنا */
+        .logo-img { 
+            width: 100px; /* تم التكبير من 50px */
+            height: 100px; /* تم التكبير من 50px */
+            object-fit: contain; 
+        }
+        .logo-text { font-weight: 900; font-size: 2.2rem; } /* تكبير الخط قليلاً ليتناسب مع اللوجو */
+
+        nav a {
+            text-decoration: none; color: #cbd5e1; font-weight: 600; margin-right: 25px;
+            position: relative; transition: 0.3s;
+        }
+        nav a:hover { color: var(--secondary); }
+
+        .hero {
+            height: 70vh;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center;
+            background: linear-gradient(rgba(15, 23, 42, 0.8), rgba(15, 23, 42, 0.8)), url('https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1400&q=80');
+            background-size: cover;
+            background-position: center;
+        }
+        .hero h1 { font-size: 5rem; font-weight: 900; background: linear-gradient(to right, #fff, var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero p { font-size: 1.8rem; color: var(--accent); letter-spacing: 2px; }
+
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; position: relative; z-index: 2; }
+        .gallery-card { position: relative; height: 380px; border-radius: 25px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); transition: 0.5s; }
+        .gallery-card img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+        .gallery-card:hover { transform: translateY(-10px); border-color: var(--secondary); }
+
+        .gallery-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(to top, rgba(2,6,23,0.9), transparent);
+            display: flex; flex-direction: column; justify-content: flex-end; padding: 30px;
+        }
+
+        .about-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; margin-top: 50px; position: relative; z-index: 2; }
+        .about-item { padding: 40px; border-radius: 25px; background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(5px); border: 1px solid rgba(255,255,255,0.05); transition: 0.3s; }
+        .about-item h3 { color: var(--accent); margin-bottom: 15px; font-size: 1.6rem; }
+        .about-item:hover { background: var(--secondary); }
+
+        .service-row {
+            background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(5px); border: 1px solid rgba(255,255,255,0.05);
+            padding: 30px; border-radius: 20px; margin-bottom: 20px;
+            display: flex; align-items: center; gap: 20px;
+            border-right: 6px solid var(--secondary); transition: 0.3s; position: relative; z-index: 2;
+        }
+        .service-row:hover { transform: translateX(-10px); background: rgba(59, 130, 246, 0.2); }
+
+        /* تعديلات قسم التواصل - الإيميل بالمنتصف */
+        .contact {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            min-height: 400px;
+        }
+        .contact a {
+            color: var(--accent);
+            font-size: 2.5rem;
+            text-decoration: none;
+            font-weight: 900;
+            transition: 0.3s;
+            position: relative;
+            z-index: 2;
+            word-break: break-all;
+        }
+        .contact a:hover { color: #fff; transform: scale(1.05); }
+
+        footer { text-align: center; padding: 40px; font-size: 0.9rem; color: #475569; background-color: #020617; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="#home" class="logo-box">
+            <img src="https://i.postimg.cc/BbQGLrt4/Thakaa-logo.png" alt="لوجو ذكاء" class="logo-img">
+            <span class="logo-text">ذكاء</span>
+        </a>
+        <nav>
+            <a href="#home">الرئيسية</a>
+            <a href="#about">من نحن</a>
+            <a href="#services">خدماتنا</a>
+            <a href="#contact">اتصل بنا</a>
+        </nav>
+    </header>
+
+    <section id="home" class="hero">
+        <h1>ذكاء</h1>
+        <p>"من التعلم للأثر"</p>
+    </section>
+
+    <section class="gallery section-padding">
+        <div class="section-title">
+            <span class="tag">انطلق معنا</span>
+            <h2>مجالات ذكاء</h2>
+        </div>
+        <div class="gallery-grid">
+            <div class="gallery-card">
+                <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=600&q=80" alt="تعلم تقني">
+                <div class="gallery-overlay">
+                    <h3>التعلم التقني</h3>
+                    <p>دمج أدوات الذكاء الاصطناعي بالأعمال</p>
+                </div>
+            </div>
+            <div class="gallery-card">
+                <img src="https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=600&q=80" alt="مهني">
+                <div class="gallery-overlay">
+                    <h3>دورات مهنية متخصصة</h3>
+                    <p>إتقان الحرف والمهارات الميدانية</p>
+                </div>
+            </div>
+            <div class="gallery-card">
+                <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=600&q=80" alt="أكاديمي">
+                <div class="gallery-overlay">
+                    <h3>المجال الأكاديمي</h3>
+                    <p>دعم وتعزيز مهارات الطلاب الجامعيين والطلاب الجدد</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="about section-padding">
+        <div class="blurred-bg" style="background-image: url('https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1400&q=80');"></div>
+        <div class="section-title">
+            <span class="tag">من نحن</span>
+            <h2>هويتنا وقيمنا</h2>
+        </div>
+        <div class="about-grid">
+            <div class="about-item">
+                <h3>الرؤية</h3>
+                <p>تمكين الشباب الفلسطيني بمهارات سوق العمل من خلال خبراتنا المتخصصة في التدريب المهني، ورش عمل مجانية لدعم الطلاب الجامعيين حديثي التخرج لتاهيلهم لسوق العمل، دمج ادوات الذكاء الاصطناعي بالاعمال.</p>
+            </div>
+            <div class="about-item">
+                <h3>الرسالة</h3>
+                <p>سد الفجوة بين التدريب المهني وسوق العمل بادوات قابلة للقياس بالاخص بالمناطق المهمشة. تمكين الطلاب الجامعيين بالمهارات اللازمة في سوق العمل. بالاضافة الى تمكين عمل المؤسسات والشركات لمواكبة التطور التقني الحديث</p>
+            </div>
+            <div class="about-item">
+                <h3>قيمنا</h3>
+                <p>نحن نحمل على عاتقنا تمكين المجتمع الفلسطيني ليواكب التطورات الحديثة وتعزيز صموده من خلال عمل شراكات استراتيجية مع المراكز والمؤسسات الوطنية</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="services" class="services section-padding">
+        <div class="blurred-bg" style="background-image: url('https://images.unsplash.com/photo-1542744095-291d1f67b22f?auto=format&fit=crop&w=1400&q=80');"></div>
+        <div class="section-title">
+            <span class="tag">ماذا نقدم</span>
+            <h2>خدماتنا المتخصصة</h2>
+        </div>
+        <div class="service-row">
+            <div>
+                <h3>دورات مهنية متخصصة</h3>
+                <p>دورات مهنية قصيرة تركز على سد الفجوة بين سوق العمل والتعليم المهي واخراج الكفاءات المهنية</p>
+            </div>
+        </div>
+        <div class="service-row">
+            <div>
+                <h3>دعم الخريجين وطلاب الجامعات</h3>
+                <p>ورشات عمل مجانية لتعريف الخرجين والطلاب على الادوات المساعدة للدخول لسوق العمل وتهيئتهم للوظائف</p>
+            </div>
+        </div>
+        <div class="service-row">
+            <div>
+                <h3>استشارات متخصصة</h3>
+                <p>جلسات إرشادية في مجالات مهنية وأكاديمية متعددة.</p>
+            </div>
+        </div>
+        <div class="service-row">
+            <div>
+                <h3>الذكاء الاصطناعي في الأعمال</h3>
+                <p>حلول مخصصة للمؤسسات والمراكز لدمج أدوات الذكاء الاصطناعي في العمل.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="contact section-padding">
+        <div class="blurred-bg" style="background-image: url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1400&q=80');"></div>
+        <div class="section-title">
+            <span class="tag">تواصل معنا</span>
+            <h2>لنصنع الأثر معاً</h2>
+        </div>
+        <a href="mailto:Creativity.ps00@gmail.com">Creativity.ps00@gmail.com</a>
+    </section>
+
+    <footer>
+        جميع الحقوق محفوظة لمنصة ذكاء &copy; 2026 | من التعلم للأثر
+    </footer>
+
+</body>
+</html>
